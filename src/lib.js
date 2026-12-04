@@ -13,7 +13,18 @@ export const DEFAULT_SETTINGS = {
   showBadge: true,
   needsSetup: false,     // true from install until the user picks sites to keep
   ratePrompt: '',        // '' until the rating request is answered: 'done' or 'dismissed'
+  thanksShown: false,    // the one-time thank-you page with the rating request was opened
 };
+
+// Ask for a store rating once CrumbClear has proved itself: set up, on, and
+// has cleaned at least this many times. Only in Chrome: the link goes to the
+// Chrome Web Store listing.
+export const RATE_AFTER_RUNS = 10;
+export function rateDue(settings, stats, userAgent = '') {
+  return !/\bEdg\//.test(userAgent) && !settings.ratePrompt && !!settings.enabled &&
+    !settings.needsSetup && ((stats && stats.runs) || 0) >= RATE_AFTER_RUNS;
+}
+export const reviewUrl = (id) => `https://chromewebstore.google.com/detail/${id}/reviews`;
 
 // Sign-in services that other sites depend on while they are open. Added to
 // the Keep list on install; the user can remove any of them.

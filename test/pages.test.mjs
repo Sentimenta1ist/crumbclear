@@ -222,3 +222,51 @@ test('popup and options speak the browser language, with plural forms', async ()
   assert.equal($('setupAll').textContent, 'すべて選択');
   assert.equal($('expr').getAttribute('placeholder'), 'example.com または *.example.com');
 });
+
+test('options page asks for a rating when due, the footer link always works', async () => {
+  const base = () => ({ settings: { ...DEFAULT_SETTINGS }, lists: [], stats: { cookies: 500, sites: 90, runs: 25 } });
+  let { $, store } = await open('options', { store: base() });
+  assert.equal($('rateBox').hidden, false);
+  await $('rateYes').click(); await settle();
+  assert.equal(store.settings.ratePrompt, 'done');
+  assert.deepEqual(chrome.created, [{ url: 'https://chromewebstore.google.com/detail/crumbclear-test-id/reviews' }]);
+  assert.equal($('rateBox').hidden, true);
+
+  ({ $, store } = await open('options', { store: base() }));
+  await $('rateNo').click(); await settle();
+  assert.equal(store.settings.ratePrompt, 'dismissed');
+  assert.equal($('rateBox').hidden, true);
+  await $('rateLink').click(); await settle();
+  assert.deepEqual(chrome.created, [{ url: 'https://chromewebstore.google.com/detail/crumbclear-test-id/reviews' }]);
+  assert.equal(store.settings.ratePrompt, 'dismissed', 'footer link does not answer the request');
+
+  ({ $ } = await open('options', { store: { ...base(), stats: { runs: 2 } } }));
+  assert.equal($('rateBox').hidden, true, 'not before 10 cleanups');
+  await $('report').click(); await settle();
+  assert.match(chrome.created[0].url, /^https:\/\/github\.com\/Sentimenta1ist\/crumbclear\/issues\/new\?body=CrumbClear%209\.9\.9/);
+});
+
+test('thank-you page shows the totals; Rate goes to the reviews, No thanks closes it', async () => {
+  const went = [];
+  let closed = 0;
+  globalThis.location = { assign: (u) => went.push(u) };
+  globalThis.window = { close: () => { closed++; } };
+  try {
+    let { $, store } = await open('thanks', { store: { settings: { ...DEFAULT_SETTINGS, thanksShown: true }, stats: { cookies: 12345, sites: 321, runs: 40 } } });
+    assert.equal($('sCookies').textContent, '12,345');
+    assert.equal($('sSites').textContent, '321');
+    assert.equal($('sRuns').textContent, '40');
+    await $('rateYes').click(); await settle();
+    assert.equal(store.settings.ratePrompt, 'done');
+    assert.deepEqual(went, ['https://chromewebstore.google.com/detail/crumbclear-test-id/reviews']);
+
+    ({ $, store } = await open('thanks', { store: { settings: { ...DEFAULT_SETTINGS }, stats: {} } }));
+    assert.equal($('sCookies').textContent, '0');
+    await $('rateNo').click(); await settle();
+    assert.equal(store.settings.ratePrompt, 'dismissed');
+    assert.equal(closed, 1);
+  } finally {
+    delete globalThis.location;
+    delete globalThis.window;
+  }
+});

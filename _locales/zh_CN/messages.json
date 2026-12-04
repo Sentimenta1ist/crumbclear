@@ -459,5 +459,20 @@
   },
   "autoCleanIsOn": {
     "message": "自动清理已开启。"
+  },
+  "thanksTitle": {
+    "message": "感谢使用 CrumbClear"
+  },
+  "thanksBody": {
+    "message": "CrumbClear 免费、开源，由一位开发者独立制作。如果它对你有用，在 Chrome 应用商店评分是帮助更多人找到它的最好方式。"
+  },
+  "thanksProblem": {
+    "message": "遇到问题？"
+  },
+  "rateLink": {
+    "message": "为 CrumbClear 评分"
+  },
+  "sourceCode": {
+    "message": "源代码"
   }
 }

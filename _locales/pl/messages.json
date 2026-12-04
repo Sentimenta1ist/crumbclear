@@ -571,5 +571,20 @@
   },
   "autoCleanIsOn": {
     "message": "Autoczyszczenie włączone."
+  },
+  "thanksTitle": {
+    "message": "Dziękuję za korzystanie z CrumbClear"
+  },
+  "thanksBody": {
+    "message": "CrumbClear jest darmowy i open source, tworzy go jedna osoba. Jeśli dobrze działa, ocena w Chrome Web Store najbardziej pomoże innym go znaleźć."
+  },
+  "thanksProblem": {
+    "message": "Coś nie działa?"
+  },
+  "rateLink": {
+    "message": "Oceń CrumbClear"
+  },
+  "sourceCode": {
+    "message": "Kod źródłowy"
   }
 }

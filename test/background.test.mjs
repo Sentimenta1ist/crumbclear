@@ -44,6 +44,7 @@ globalThis.chrome = {
       if (!q.active) calls.openSitesQueries++;
       return q.active ? tabs.slice(0, 1) : tabs;
     },
+    create: async (o) => { calls.created = [...(calls.created || []), o]; },
     onRemoved: on('tabs.onRemoved'), onUpdated: on('tabs.onUpdated'), onActivated: on('tabs.onActivated'),
   },
   windows: { onFocusChanged: on('windows.onFocusChanged') },
@@ -86,7 +87,7 @@ globalThis.chrome = {
     },
   },
   action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
-  runtime: { id: 'crumbclear-test-id', getManifest: () => ({ version: '9.9.9' }), setUninstallURL: async (u) => { calls.uninstallUrl = u; }, onStartup: on('runtime.onStartup'), onInstalled: on('runtime.onInstalled'), onMessage: on('runtime.onMessage'), openOptionsPage: () => {} },
+  runtime: { id: 'crumbclear-test-id', getURL: (p) => `chrome-extension://crumbclear-test-id/${p}`, getManifest: () => ({ version: '9.9.9' }), setUninstallURL: async (u) => { calls.uninstallUrl = u; }, onStartup: on('runtime.onStartup'), onInstalled: on('runtime.onInstalled'), onMessage: on('runtime.onMessage'), openOptionsPage: () => {} },
 };
 
 const ck = (domain, name, extra = {}) => ({ domain, name, path: '/', secure: true, storeId: '0', ...extra });
@@ -539,6 +540,42 @@ test('Undo expires after 10 minutes and skips cookies that have expired', async 
     assert.equal(await send({ type: 'undo-info' }), null);
   } finally {
     Date.now = realNow;
+  }
+});
+
+test('thank-you page opens once, after an update or a browser start, only for real users', async () => {
+  const saved = { store, session };
+  const thanks = () => (calls.created || []).filter((o) => o.url.endsWith('/src/thanks.html'));
+  try {
+    calls.created = [];
+    store = { settings: { enabled: true }, lists: [], stats: { cookies: 50, sites: 5, runs: 4 } };
+    await fire('runtime.onInstalled', { reason: 'update', previousVersion: '1.2.0' });
+    assert.equal(thanks().length, 0, 'not before 10 cleanups');
+
+    store.settings = { ...store.settings, ratePrompt: 'dismissed' };
+    store.stats.runs = 40;
+    await fire('runtime.onInstalled', { reason: 'update', previousVersion: '1.2.0' });
+    assert.equal(thanks().length, 0, 'not after the popup answer');
+
+    store.settings = { ...store.settings, ratePrompt: '', enabled: false };
+    await fire('runtime.onInstalled', { reason: 'update', previousVersion: '1.2.0' });
+    assert.equal(thanks().length, 0, 'not while auto-clean is off');
+
+    store.settings = { ...store.settings, enabled: true };
+    await fire('runtime.onInstalled', { reason: 'update', previousVersion: '1.2.0' });
+    assert.deepEqual(thanks(), [{ url: 'chrome-extension://crumbclear-test-id/src/thanks.html', active: false }]);
+    assert.equal(store.settings.thanksShown, true);
+    await fire('runtime.onInstalled', { reason: 'update', previousVersion: '1.3.0' });
+    await fire('runtime.onStartup'); await tick();
+    assert.equal(thanks().length, 1, 'never twice');
+
+    // Someone who reaches 10 cleanups later sees it at the next browser start.
+    store.settings = { ...store.settings, thanksShown: false };
+    await fire('runtime.onStartup'); await tick();
+    assert.equal(thanks().length, 2);
+  } finally {
+    ({ store, session } = saved);
+    calls.created = [];
   }
 });
 

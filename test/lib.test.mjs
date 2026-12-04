@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { siteOf, compileExpression, cleanExpression, listStatus, decideCookie, parseImport, cookieUrl, mergeLists, originsFor, plural, ruleFor, isPublicSuffixExpression } from '../src/lib.js';
+import { siteOf, compileExpression, cleanExpression, listStatus, decideCookie, parseImport, cookieUrl, mergeLists, originsFor, plural, ruleFor, isPublicSuffixExpression, rateDue, DEFAULT_SETTINGS } from '../src/lib.js';
 
 test('siteOf groups subdomains and respects private suffixes', () => {
   assert.equal(siteOf('mail.google.com'), 'google.com');
@@ -171,4 +171,17 @@ test('UI helpers: plural and the rule behind a status', () => {
 test('public-suffix expressions are recognised for a warning', () => {
   for (const e of ['com', '*.co.uk', 'github.io', '.рф']) assert.equal(isPublicSuffixExpression(e), true, e);
   for (const e of ['example.com', 'localhost', 'intranet', 'shop.*', '192.168.0.1']) assert.equal(isPublicSuffixExpression(e), false, e);
+});
+
+test('rating request is due only for set-up, enabled users in Chrome after 10 cleanups', () => {
+  const on = { ...DEFAULT_SETTINGS };
+  const chrome = 'Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36';
+  assert.equal(rateDue(on, { runs: 10 }, chrome), true);
+  assert.equal(rateDue(on, { runs: 9 }, chrome), false);
+  assert.equal(rateDue(on, undefined, chrome), false);
+  assert.equal(rateDue({ ...on, enabled: false }, { runs: 50 }, chrome), false);
+  assert.equal(rateDue({ ...on, needsSetup: true }, { runs: 50 }, chrome), false);
+  assert.equal(rateDue({ ...on, ratePrompt: 'done' }, { runs: 50 }, chrome), false);
+  assert.equal(rateDue({ ...on, ratePrompt: 'dismissed' }, { runs: 50 }, chrome), false);
+  assert.equal(rateDue(on, { runs: 50 }, chrome + ' Edg/131.0.0.0'), false);
 });

@@ -1,13 +1,10 @@
-import { DEFAULT_SETTINGS, LIST_KEEP, LIST_SESSION, hostFromUrl, siteOf, listStatus, cleanExpression, ruleFor } from './lib.js';
+import { DEFAULT_SETTINGS, rateDue, reviewUrl, LIST_KEEP, LIST_SESSION, hostFromUrl, siteOf, listStatus, cleanExpression, ruleFor } from './lib.js';
 import { t, tn, localize } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 let host = null;
 let site = null;
 let incognito = false;
-
-// Ask for a store rating once, after the extension has proved itself.
-const RATE_AFTER_RUNS = 10;
 
 const HINTS = {
   '': 'hintClean',
@@ -25,9 +22,7 @@ async function load() {
   $('cleanNow').disabled = setupPending;
   $('cleanNow').title = setupPending ? t('finishSetupFirst') : '';
   $('stats').textContent = setupPending ? t('finishSetupToStart') : tn('cookiesCleaned', stats.cookies || 0);
-  // Only in Chrome: the link goes to the Chrome Web Store listing.
-  const chromeStore = !/\bEdg\//.test(globalThis.navigator?.userAgent || '');
-  $('rateBox').hidden = !(chromeStore && !s.ratePrompt && s.enabled && (stats.runs || 0) >= RATE_AFTER_RUNS);
+  $('rateBox').hidden = !rateDue(s, stats, globalThis.navigator?.userAgent || '');
   showUndo();
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -141,7 +136,7 @@ $('undo').addEventListener('click', async () => {
 
 $('rateYes').addEventListener('click', async () => {
   await setSetting({ ratePrompt: 'done' });
-  chrome.tabs.create({ url: `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews` });
+  chrome.tabs.create({ url: reviewUrl(chrome.runtime.id) });
   load();
 });
 

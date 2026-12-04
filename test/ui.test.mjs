@@ -6,7 +6,7 @@ import { test } from 'node:test';
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
 test('every form control has an accessible name', () => {
-  for (const file of ['popup.html', 'options.html']) {
+  for (const file of ['popup.html', 'options.html', 'thanks.html']) {
     const html = read(file);
     for (const [tag] of html.matchAll(/<(input|select)\b[^>]*>/g)) {
       if (/type="file"/.test(tag)) continue;
@@ -21,7 +21,7 @@ test('every form control has an accessible name', () => {
 // The checkbox inside .switch is hidden and 0x0, so a click on the drawn switch
 // reaches it only through a <label> (issue #1).
 test('every switch is clickable: a <label> itself or inside one', () => {
-  for (const file of ['popup.html', 'options.html']) {
+  for (const file of ['popup.html', 'options.html', 'thanks.html']) {
     const html = read(file);
     for (const m of html.matchAll(/<(\w+) class="switch">/g)) {
       const before = html.slice(0, m.index);
@@ -84,4 +84,11 @@ test('status messages are announced and copy matches the listing', () => {
   for (const text of [html, listing]) assert.match(text, /Google, Microsoft, Apple, GitHub and Okta sign-in/);
   // One legend entry per badge colour (kept, until restart, cleaned, paused).
   assert.match(html, /Blue: kept\. Amber: kept until restart\. Teal: will be cleaned\. Grey: auto-clean is paused\./);
+});
+
+// .undo sets display: flex, which beat the hidden attribute: an empty Undo box
+// showed in every popup from 1.1.0 to 1.2.0.
+test('the hidden attribute wins over any display set by a class', () => {
+  assert.match(read('ui.css'), /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+  for (const file of ['popup.html', 'options.html', 'thanks.html']) assert.match(read(file), /href="ui\.css"/, file);
 });

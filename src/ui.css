@@ -31,6 +31,8 @@
   }
 }
 * { box-sizing: border-box; }
+/* A class that sets display would otherwise show elements the scripts hide. */
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

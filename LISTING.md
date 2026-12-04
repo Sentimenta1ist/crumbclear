@@ -68,7 +68,7 @@ LISTEN
 • Ein Klick im Popup oder Muster wie *.example.com in den Einstellungen.
 
 NEUIGKEITEN
-• 1.2: „Diese Website löschen“ löscht jetzt auch localStorage, IndexedDB, Cache und Service Worker der Website, nicht nur Cookies. „Problem melden“ im Popup.
+• 1.2: „Diese Website bereinigen“ löscht jetzt auch localStorage, IndexedDB, Cache und Service Worker der Website, nicht nur Cookies. „Problem melden“ im Popup.
 • 1.1: Rückgängig: Die Cookies der letzten Bereinigung lassen sich 10 Minuten lang wiederherstellen. Auf Deutsch, Englisch, Japanisch, Chinesisch und Polnisch.
 
 AUSSERDEM
@@ -97,7 +97,7 @@ Manifest V3 で使える Cookie AutoDelete の代わりを探していますか�
 • ポップアップでワンクリック、または設定で *.example.com のようなパターン。
 
 最近の更新
-• 1.2: 「このサイトを削除」で Cookie だけでなく localStorage、IndexedDB、キャッシュ、Service Worker も削除。ポップアップに「問題を報告」。
+• 1.2: 「このサイトのデータを削除」で Cookie だけでなく localStorage、IndexedDB、キャッシュ、Service Worker も削除。ポップアップに「問題を報告」。
 • 1.1: 元に戻す（前回の削除で消えた Cookie を 10 分間復元）。日本語に対応。
 
 そのほか

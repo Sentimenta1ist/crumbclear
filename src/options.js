@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, LIST_KEEP, LIST_SESSION, MAX_IMPORT_BYTES, MAX_LIST_ENTRIES, compileExpression, cleanExpression, parseImport, mergeLists, isPublicSuffixExpression, siteOf, normHost, decideCookie } from './lib.js';
+import { DEFAULT_SETTINGS, rateDue, reviewUrl, LIST_KEEP, LIST_SESSION, MAX_IMPORT_BYTES, MAX_LIST_ENTRIES, compileExpression, cleanExpression, parseImport, mergeLists, isPublicSuffixExpression, siteOf, normHost, decideCookie } from './lib.js';
 import { t, tn, num, localize } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -236,12 +236,41 @@ $('setupDone').addEventListener('click', async () => {
 });
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.settings) { renderSettings(); renderSetup(); }
+  if (changes.settings) { renderSettings(); renderSetup(); renderRate(); }
   if (changes.lists) { renderLists(); if (!$('setup').hidden) renderSetup(); }
-  if (changes.log || changes.stats) renderActivity();
+  if (changes.log || changes.stats) { renderActivity(); renderRate(); }
+});
+
+// ---------- rating and feedback ----------
+async function renderRate() {
+  const { stats = {} } = await chrome.storage.local.get('stats');
+  $('rateBox').hidden = !rateDue(await getSettings(), stats, globalThis.navigator?.userAgent || '');
+}
+
+async function answerRate(answer) {
+  const s = await getSettings();
+  await chrome.storage.local.set({ settings: { ...s, ratePrompt: answer } });
+  if (answer === 'done') chrome.tabs.create({ url: reviewUrl(chrome.runtime.id) });
+}
+
+$('rateYes').addEventListener('click', () => answerRate('done'));
+$('rateNo').addEventListener('click', () => answerRate('dismissed'));
+// The footer link is always there and does not touch the one-time request.
+$('rateLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: reviewUrl(chrome.runtime.id) });
+});
+
+// Opens a new GitHub issue with the version filled in; nothing is sent by the extension.
+$('report').addEventListener('click', (e) => {
+  e.preventDefault();
+  const version = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
+  const body = `CrumbClear ${version}\n\nWhat happened:\n\nWhat you expected:\n`;
+  chrome.tabs.create({ url: `https://github.com/Sentimenta1ist/crumbclear/issues/new?body=${encodeURIComponent(body)}` });
 });
 
 localize();
+renderRate();
 renderSettings();
 renderSetup();
 renderLists();

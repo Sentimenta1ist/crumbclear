@@ -189,10 +189,10 @@
     "message": "Diese Seite hat keine Website-Cookies zum Verwalten."
   },
   "cleanSite": {
-    "message": "Diese Website löschen"
+    "message": "Diese Website bereinigen"
   },
   "cleanNow": {
-    "message": "Geschlossene Tabs löschen"
+    "message": "Geschlossene Tabs bereinigen"
   },
   "settings": {
     "message": "Einstellungen"
@@ -499,5 +499,20 @@
   },
   "autoCleanIsOn": {
     "message": "Auto-Löschen ist an."
+  },
+  "thanksTitle": {
+    "message": "Danke, dass Sie CrumbClear nutzen"
+  },
+  "thanksBody": {
+    "message": "CrumbClear ist kostenlos und Open Source, entwickelt von einer einzelnen Person. Wenn es Ihnen gefällt, hilft eine Bewertung im Chrome Web Store anderen am meisten, es zu finden."
+  },
+  "thanksProblem": {
+    "message": "Funktioniert etwas nicht?"
+  },
+  "rateLink": {
+    "message": "CrumbClear bewerten"
+  },
+  "sourceCode": {
+    "message": "Quellcode"
   }
 }

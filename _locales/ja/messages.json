@@ -157,10 +157,10 @@
     "message": "このページには管理できるサイトの Cookie がありません。"
   },
   "cleanSite": {
-    "message": "このサイトを削除"
+    "message": "このサイトのデータを削除"
   },
   "cleanNow": {
-    "message": "閉じたタブを削除"
+    "message": "閉じたタブのデータを削除"
   },
   "settings": {
     "message": "設定"
@@ -197,7 +197,7 @@
     "message": "評価する"
   },
   "rateNo": {
-    "message": "今はしない"
+    "message": "表示しない"
   },
   "optionsTitle": {
     "message": "CrumbClear の設定"
@@ -459,5 +459,20 @@
   },
   "autoCleanIsOn": {
     "message": "自動削除がオンになりました。"
+  },
+  "thanksTitle": {
+    "message": "CrumbClear をご利用いただきありがとうございます"
+  },
+  "thanksBody": {
+    "message": "CrumbClear は個人で開発している無料のオープンソース拡張機能です。お役に立っていれば、Chrome ウェブストアで評価していただけると、ほかの方が見つけやすくなります。"
+  },
+  "thanksProblem": {
+    "message": "うまく動かないことがありますか？"
+  },
+  "rateLink": {
+    "message": "CrumbClear を評価する"
+  },
+  "sourceCode": {
+    "message": "ソースコード"
   }
 }

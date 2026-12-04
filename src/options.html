@@ -47,6 +47,11 @@
     .setup-sites .expr { flex: 1; min-width: 0; }
     .setup-sites .n { color: var(--muted); font-size: 12px; white-space: nowrap; }
     .setup .msg { padding-top: 0; }
+    .rate { padding: 14px 16px; margin-bottom: 8px; background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
+    .rate-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .foot { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 32px; font-size: 12.5px; }
+    .foot a { color: var(--accent); text-decoration: none; }
+    .foot a:hover { text-decoration: underline; }
     @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } .stat { border-left: 0; border-top: 1px solid var(--line); } }
   </style>
 </head>
@@ -54,6 +59,14 @@
 <main>
   <div class="brand"><img src="../icons/icon48.png" alt="" style="width:32px;height:32px"><h1>CrumbClear</h1></div>
   <p class="lead muted" data-i18n="optionsLead">Cookies and site data are deleted when you close the last tab of a site. Sites on your lists are left alone.</p>
+
+  <section class="card rate" id="rateBox" hidden aria-labelledby="rateText">
+    <div id="rateText" data-i18n="rateText">Is CrumbClear useful? A rating in the Chrome Web Store helps others find it.</div>
+    <div class="rate-actions">
+      <button id="rateYes" class="primary" data-i18n="rateYes">Rate it</button>
+      <button id="rateNo" data-i18n="rateNo">No thanks</button>
+    </div>
+  </section>
 
   <section class="card setup" id="setup" hidden aria-labelledby="setupTitle">
     <div class="setup-head">
@@ -131,6 +144,11 @@
     <div class="empty" id="logEmpty" data-i18n="logEmpty">Nothing cleaned yet. Close a tab and wait for the delay.</div>
     <div class="tools" style="border-top:1px solid var(--line)"><button id="clearLog" data-i18n="clearLog">Clear history</button></div>
   </div>
+  <nav class="foot" aria-label="Links">
+    <a href="#" id="rateLink" data-i18n="rateLink">Rate CrumbClear</a>
+    <a href="#" id="report" data-i18n="reportProblem">Report a problem</a>
+    <a href="https://github.com/Sentimenta1ist/crumbclear" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a>
+  </nav>
 </main>
 <script type="module" src="options.js"></script>
 </body>

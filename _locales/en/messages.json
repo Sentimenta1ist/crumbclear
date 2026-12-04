@@ -499,5 +499,25 @@
   },
   "autoCleanIsOn": {
     "message": "Auto-clean is on."
+  },
+  "thanksTitle": {
+    "message": "Thank you for using CrumbClear",
+    "description": "Title of the one-time thank-you page"
+  },
+  "thanksBody": {
+    "message": "CrumbClear is free and open source, made by one developer. If it works for you, a rating in the Chrome Web Store is the best way to help other people find it.",
+    "description": "Thank-you page: the rating request"
+  },
+  "thanksProblem": {
+    "message": "Something not working?",
+    "description": "Thank-you page: before the Report a problem link"
+  },
+  "rateLink": {
+    "message": "Rate CrumbClear",
+    "description": "Settings footer: link to the store reviews"
+  },
+  "sourceCode": {
+    "message": "Source code",
+    "description": "Settings footer: link to GitHub"
   }
 }

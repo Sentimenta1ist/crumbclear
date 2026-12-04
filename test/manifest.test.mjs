@@ -70,7 +70,7 @@ test('every language has every message, with matching placeholders', () => {
   const base = (k) => k.replace(/_(zero|one|two|few|many|other)$/, '');
   const enBases = new Set(Object.keys(en).map(base));
   const used = [...code.matchAll(/\bt\('([A-Za-z0-9]+)'|\btn\('([A-Za-z0-9]+)'|data-i18n(?:-[a-z-]+)?="([A-Za-z0-9]+)"/g)].map((x) => x[1] || x[2] || x[3]);
-  const html = ['popup.html', 'options.html'].map((f) => readFileSync(new URL(`src/${f}`, root), 'utf8')).join('\n');
+  const html = ['popup.html', 'options.html', 'thanks.html'].map((f) => readFileSync(new URL(`src/${f}`, root), 'utf8')).join('\n');
   for (const [, key] of html.matchAll(/data-i18n(?:-[a-z-]+)?="([A-Za-z0-9]+)"/g)) used.push(key);
   for (const key of used) assert.ok(enBases.has(key), `missing English message ${key}`);
   for (const key of ['extName', 'extDescription', 'actionTitle']) assert.ok(key in en, key);

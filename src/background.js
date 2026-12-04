@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SETTINGS, LIST_KEEP, LIST_SESSION, LOGIN_PROVIDERS,
+  DEFAULT_SETTINGS, LIST_KEEP, LIST_SESSION, LOGIN_PROVIDERS, rateDue,
   hostFromUrl, visitKeyFromUrl, splitHostPort, siteOf, normHost, decideCookie, cookieUrl, originsFor, listStatus,
 } from './lib.js';
 
@@ -411,6 +411,7 @@ chrome.runtime.onStartup.addListener(async () => {
   if (settings.enabled && settings.cleanOnStartup) {
     clean({ reason: 'browser start', startup: true }).catch(() => {});
   }
+  maybeThank();
 });
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -433,7 +434,21 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     schemaVersion: SCHEMA_VERSION,
   });
   if (reason === 'install') chrome.runtime.openOptionsPage();
+  else if (reason === 'update') await maybeThank();
 });
+
+// ---------- rating request ----------
+// The popup is rarely opened once CrumbClear is set up, so its rating box goes
+// unseen. Once, after an update or at browser start, open a short thank-you
+// page with the same request. Never again after that, whatever the answer.
+async function maybeThank() {
+  try {
+    const { settings, stats } = await getState();
+    if (settings.thanksShown || !rateDue(settings, stats, globalThis.navigator?.userAgent || '')) return;
+    await chrome.storage.local.set({ settings: { ...settings, thanksShown: true } });
+    await chrome.tabs.create({ url: chrome.runtime.getURL('src/thanks.html'), active: false });
+  } catch { /* the page is optional */ }
+}
 
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.settings || changes.lists) updateBadge();

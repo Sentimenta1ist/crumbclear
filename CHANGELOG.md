@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 — 2026-12-04
+
+### Added
+- A one-time thank-you page with your cleanup totals and a request to rate CrumbClear. It opens once, in the background, after this update or at a later browser start, and only after 10 cleanups with auto-clean on. "No thanks" or "Rate it" closes the question for good.
+- The rating request also shows in Settings, and the Settings footer has "Rate CrumbClear", "Report a problem" and "Source code" links.
+
+### Fixed
+- An empty Undo box showed in the popup even when there was nothing to undo.
+
+### Changed
+- Japanese and German: the "Clean this site" and "Clean closed tabs" buttons no longer read as "delete this site" and "delete closed tabs". Japanese "No thanks" no longer reads as "not now", since it hides the request for good.
+
 ## 1.2.0 — 2026-11-06
 
 ### Added
